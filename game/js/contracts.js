@@ -102,8 +102,13 @@ export function deliverAtStation(state, logLine) {
     state.totalProfit += contract.payout;
     state.contracts.done.push({ ...contract, deliveredTurn: state.turn });
     const dest = stationById(contract.destination);
-    const wasDark = dest ? !state.stationState[dest.id].lit : false;
-    if (dest) state.stationState[dest.id].lit = true;
+    // A station gone dark forever stays dark: the delivery and payout
+    // still complete, but it never lights up again — and no log line
+    // or banner may claim otherwise. wasDark therefore means "was
+    // dark and actually re-lit".
+    const darkForever = dest ? !!state.stationState[dest.id].darkForever : false;
+    const wasDark = dest ? !state.stationState[dest.id].lit && !darkForever : false;
+    if (dest && !darkForever) state.stationState[dest.id].lit = true;
     const line = "DELIVERED " + contract.qty + " " + contract.good + " TO " +
       (dest ? dest.name.toUpperCase() : contract.destination) +
       ". +" + contract.payout + " CREDITS" +

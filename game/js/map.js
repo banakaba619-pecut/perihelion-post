@@ -135,6 +135,7 @@ function drawPlanets(ctx, state) {
 }
 
 function drawStations(ctx, state) {
+  const labels = [];
   for (const { station, position } of stationsWithPositions()) {
     if (!position) continue;
     const info = state.stationState[station.id];
@@ -173,30 +174,97 @@ function drawStations(ctx, state) {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    // Label: name and state pushed radially outward from the system
-    // star, so neighbouring stations' labels spread apart instead
-    // of stacking on each other.
+    // Label anchor: the name is pushed radially outward from the
+    // system star. The status line only appears where it matters —
+    // docked, targeted, or a contract destination. Anywhere else the
+    // ring and the grey name already say dark; the turn countdown
+    // lives in the HUD, not on the map.
     const system = SYSTEMS[position.systemIndex];
     let dx = position.x - system.x;
     let dy = position.y - system.y;
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
     dx /= len;
     dy /= len;
-    const nameX = position.x + dx * 30;
-    const nameY = position.y + dy * 30;
-    const stateX = position.x + dx * 46;
-    const stateY = position.y + dy * 46;
+    let status = null;
+    if (isHere) status = "DOCKED";
+    else if (isDest) status = info.lit ? "CONTRACT" : "DARK";
+    else if (isTarget) status = info.lit ? "TARGET" : "DARK";
+    labels.push({ station, position, info, dx, dy, status, dist: 30 });
+  }
+  drawStationLabels(ctx, labels);
+}
+
+/**
+ * Collision pass over the station label boxes. A label that overlaps
+ * an already-placed one is pushed further out along its radial
+ * direction until it clears, with a thin leader line back to its
+ * station. The sun label at the map centre counts as an obstacle so
+ * no station label can sit on top of it.
+ */
+function drawStationLabels(ctx, labels) {
+  const placed = [];
+  // Obstacle: "THE DIMMING SUN" (bold 12px, centred at the map heart).
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "center";
+  const sunW = ctx.measureText("THE DIMMING SUN").width;
+  placed.push({
+    x0: WORLD_WIDTH / 2 - sunW / 2 - 4, x1: WORLD_WIDTH / 2 + sunW / 2 + 4,
+    y0: WORLD_HEIGHT / 2 + 34 - 12, y1: WORLD_HEIGHT / 2 + 34 + 4,
+  });
+  for (const label of labels) {
+    const name = label.station.name.toUpperCase();
+    ctx.font = "bold 11px sans-serif";
+    const nameW = ctx.measureText(name).width;
+    let statusW = 0;
+    if (label.status) {
+      ctx.font = "10px sans-serif";
+      statusW = ctx.measureText(label.status).width;
+    }
+    const w = Math.max(nameW, statusW) + 6;
+    let box = null;
+    for (let push = 0; push <= 10; push++) {
+      const dist = label.dist + push * 14;
+      const ax = label.position.x + label.dx * dist;
+      const ay = label.position.y + label.dy * dist;
+      const candidate = {
+        x0: ax - w / 2, x1: ax + w / 2,
+        y0: ay - 12, y1: label.status ? ay + 20 : ay + 4,
+        ax, ay, dist,
+      };
+      const hit = placed.some((p) =>
+        candidate.x0 < p.x1 && candidate.x1 > p.x0 &&
+        candidate.y0 < p.y1 && candidate.y1 > p.y0);
+      if (!hit) { box = candidate; break; }
+    }
+    if (!box) {
+      // No clear slot after 10 pushes: take the farthest slot anyway.
+      const dist = label.dist + 10 * 14;
+      const ax = label.position.x + label.dx * dist;
+      const ay = label.position.y + label.dy * dist;
+      box = {
+        x0: ax - w / 2, x1: ax + w / 2,
+        y0: ay - 12, y1: label.status ? ay + 20 : ay + 4,
+        ax, ay, dist,
+      };
+    }
+    placed.push(box);
+    // Thin leader line when the label had to move away from its station.
+    if (box.dist > label.dist) {
+      ctx.strokeStyle = "rgba(207, 230, 245, 0.4)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(label.position.x + label.dx * 15, label.position.y + label.dy * 15);
+      ctx.lineTo(box.ax, box.ay - (label.status ? 4 : 8));
+      ctx.stroke();
+    }
     ctx.textAlign = "center";
     ctx.font = "bold 11px sans-serif";
-    ctx.fillStyle = info.lit ? "#eaf6ff" : "#8a97a3";
-    haloText(ctx, station.name.toUpperCase(), nameX, nameY);
-    ctx.font = "10px sans-serif";
-    if (info.lit) {
-      ctx.fillStyle = "#7dff9e";
-      haloText(ctx, isHere ? "DOCKED" : "LIT", stateX, stateY);
-    } else {
-      ctx.fillStyle = "#ff8a8a";
-      haloText(ctx, "DARK - LIGHTS OUT IN " + state.turnsLeft + " TURNS", stateX, stateY);
+    ctx.fillStyle = label.info.lit ? "#eaf6ff" : "#8a97a3";
+    haloText(ctx, name, box.ax, box.ay);
+    if (label.status) {
+      ctx.font = "10px sans-serif";
+      ctx.fillStyle = label.info.lit ? "#7dff9e" : "#ff8a8a";
+      haloText(ctx, label.status, box.ax, box.ay + 16);
     }
   }
 }

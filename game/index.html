@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PERIHELION POST — Run the last mail route in a dying star system</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="masthead">
+    <div class="title-block">
+      <h1 id="game-title">PERIHELION POST</h1>
+      <p id="game-subtitle">Run the last mail route in a dying star system</p>
+    </div>
+    <div class="numbers-line" id="game-numbers">6 SYSTEMS &middot; 18 STATIONS &middot; 8 CARGOES &middot; 12 DELIVERIES TO WIN</div>
+    <div class="star-clock" id="star-clock">
+      <span class="clock-label">STAR DIMS IN</span>
+      <span class="clock-value" id="turns-left">40</span>
+      <span class="clock-label">TURNS</span>
+    </div>
+  </header>
+
+  <div id="topbar">
+    <div class="stat"><span class="stat-label">CREDITS</span><span class="stat-value" id="stat-credits">300</span></div>
+    <div class="stat"><span class="stat-label">FUEL</span><span class="stat-value" id="stat-fuel">24</span><span class="stat-sub" id="stat-fuel-price">6&cent; / unit</span></div>
+    <div class="stat"><span class="stat-label">CARGO</span><span class="stat-value" id="stat-cargo">0/6</span><span class="stat-sub" id="stat-cargo-list"></span></div>
+    <div class="stat"><span class="stat-label">SPEED</span><span class="stat-value" id="stat-speed">+0</span></div>
+    <div class="stat"><span class="stat-label">DELIVERIES</span><span class="stat-value" id="stat-deliveries">0/12</span></div>
+    <div class="stat"><span class="stat-label">PROFIT</span><span class="stat-value" id="stat-profit">+0&cent;</span></div>
+    <div class="top-actions">
+      <button id="btn-pause" type="button">PAUSE (P)</button>
+      <button id="btn-mute" type="button">SOUND: OFF (M)</button>
+      <button id="btn-restart" type="button">RESTART (R)</button>
+    </div>
+  </div>
+
+  <main id="middle">
+    <section id="map-panel">
+      <canvas id="map" width="760" height="440"></canvas>
+      <div id="route-bar">
+        <span id="route-label">Click a station on the map to plot a route.</span>
+        <button id="btn-fly" type="button" disabled>FLY</button>
+        <button id="btn-slingshot" type="button" disabled>SLINGSHOT</button>
+      </div>
+      <div id="banner" class="hidden"></div>
+    </section>
+
+    <aside id="side-panel">
+      <section id="station-panel" class="panel">
+        <h2 id="station-name">Perihelion Hub</h2>
+        <p id="station-blurb" class="blurb"></p>
+        <p id="station-state" class="station-state"></p>
+        <div id="refuel-row">
+          <span>REFUEL <b id="refuel-price">6&cent;</b> / unit</span>
+          <button id="btn-fuel-1" type="button">+1 FUEL</button>
+          <button id="btn-fuel-5" type="button">+5 FUEL</button>
+        </div>
+        <table id="market-table">
+          <thead>
+            <tr><th>GOOD</th><th>BUY</th><th>SELL</th><th></th><th></th></tr>
+          </thead>
+          <tbody id="market-body"></tbody>
+        </table>
+      </section>
+
+      <section id="contract-panel" class="panel">
+        <h2>CONTRACT BOARD</h2>
+        <div id="offered-list"></div>
+        <h3>PINNED CONTRACTS</h3>
+        <div id="pinned-list"></div>
+      </section>
+
+      <section id="ledger-panel" class="panel">
+        <h2>ROUTE LEDGER &middot; <span id="ledger-count">0/12 DELIVERIES</span></h2>
+        <div id="ledger-total">TOTAL PROFIT: +0&cent;</div>
+        <ol id="ledger-list"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="log-panel">
+    <h2>DISCOVERY LOG</h2>
+    <ul id="log-list"></ul>
+  </footer>
+
+  <div id="overlay" class="hidden">
+    <div id="overlay-card">
+      <h2 id="overlay-title"></h2>
+      <p id="overlay-text"></p>
+      <div id="overlay-stats"></div>
+      <button id="btn-again" type="button">FLY AGAIN (R)</button>
+    </div>
+  </div>
+
+  <div id="pause-card" class="hidden">
+    <h2>PAUSED</h2>
+    <p>Press P or Esc to resume. M toggles sound. R restarts the run.</p>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

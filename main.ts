@@ -75,7 +75,6 @@ writeFileSync(dossierPath, buildDossier(outDir, DOSSIER_CAPS));
 chmodSync(dossierPath, 0o644);
 fixModes(join(outDir, "game"));
 fixModes(join(outDir, "screenshots"));
-fixModes(outDir);
 
 const gameFiles = readdirSync(join(outDir, "game"));
 const shotFiles = readdirSync(join(outDir, "screenshots"));
